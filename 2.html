@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>圣诞树终极版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* 背景 */
+body{
+  height:100vh;
+  overflow:hidden;
+  color:#fff;
+  font-family:'Mountains of Christmas', cursive;
+  background:url("bg.jpg") center/cover no-repeat fixed;
+  position:relative;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  z-index:-1;
+}
+
+/* 雪花 */
+.snow{
+  position:fixed;
+  top:-10px;
+  pointer-events:none;
+  animation:fall linear infinite;
+}
+@keyframes fall{to{transform:translateY(110vh)}}
+
+/* 主界面 */
+#main{
+  height:100vh;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+input{
+  margin-top:30px;
+  padding:10px 26px;
+  font-size:22px;
+  border-radius:24px;
+  border:none;
+  outline:none;
+  text-align:center;
+  font-family:'Mountains of Christmas', cursive;
+}
+
+/* 圣诞树 */
+#tree{
+  margin-top:20px;
+  text-align:center;
+  line-height:1.15;
+}
+.star{
+  font-size:52px;
+  color:#ffd700;
+  margin-bottom:5px;
+  animation:starGlow 2.5s infinite ease-in-out;
+  text-shadow:
+    0 0 10px rgba(255,215,0,.8),
+    0 0 20px rgba(255,215,0,.6),
+    0 0 40px rgba(255,215,0,.4);
+}
+@keyframes starGlow{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.08)}
+  100%{transform:scale(1)}
+}
+
+/* 树叶 */
+.leaf{
+  display:inline-block;
+  font-weight:bold;
+  animation:blink 2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* 每层出现 */
+.layer{
+  opacity:0;
+  animation:fadeIn .8s forwards;
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(-10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* 祝福 */
+#wish{
+  font-size:28px;
+  color:#ffec99;
+  margin-top:20px;
+  opacity:0;
+}
+
+/* 手机适配 */
+@media(max-width:480px){
+  input{font-size:20px;}
+  .star{font-size:40px;}
+  #wish{font-size:22px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- 主界面 -->
+<div id="main">
+  <input id="nameInput" placeholder="输入名字，按回车生成圣诞树">
+  <div id="tree"></div>
+  <div id="wish"></div>
+</div>
+
+<!-- 背景音乐 -->
+<audio id="bgm" src="1.mp3" loop></audio>
+
+<script>
+const nameInput = document.getElementById("nameInput");
+const tree = document.getElementById("tree");
+const wishDiv = document.getElementById("wish");
+const bgm = document.getElementById("bgm");
+
+let musicStarted = false;
+
+/* 自动聚焦 */
+window.onload = () => nameInput.focus();
+
+/* 雪花 */
+setInterval(()=>{
+  const s=document.createElement("div");
+  s.className="snow";
+  s.textContent="❄";
+  s.style.left=Math.random()*100+"vw";
+  s.style.fontSize=Math.random()*12+12+"px";
+  s.style.animationDuration=Math.random()*5+6+"s";
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),12000);
+},180);
+
+/* 回车生成 */
+nameInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter") makeTree();
+});
+
+function makeTree(){
+  const name = nameInput.value.trim();
+  if(!name) return;
+
+  /* 音乐渐入 */
+  if(!musicStarted){
+    musicStarted = true;
+    bgm.volume = 0;
+    bgm.play();
+    let v = 0;
+    const fade = setInterval(()=>{
+      v += 0.02;
+      if(v >= 1){ v = 1; clearInterval(fade); }
+      bgm.volume = v;
+    },100);
+  }
+
+  tree.innerHTML="";
+  wishDiv.innerHTML="";
+  wishDiv.style.opacity=0;
+
+  const colors=["#22c55e","#38bdf8","#fde047","#f472b6","#fb7185"];
+  const h = Math.min(16, name.length * 3);
+
+  /* 星星 */
+  const star=document.createElement("div");
+  star.className="star layer";
+  star.textContent="★";
+  tree.appendChild(star);
+
+  let delay=0;
+  for(let i=1;i<=h;i++){
+    const line=document.createElement("div");
+    line.className="layer";
+    line.style.animationDelay=delay+"s";
+    line.textContent=" ".repeat(h-i);
+    for(let j=0;j<2*i-1;j++){
+      const sp=document.createElement("span");
+      sp.className="leaf";
+      sp.textContent=name[j%name.length];
+      sp.style.color=colors[Math.floor(Math.random()*colors.length)];
+      sp.style.fontSize=(18+i*1.6)+"px";
+      line.appendChild(sp);
+    }
+    tree.appendChild(line);
+    delay+=0.12;
+  }
+
+  /* 树干 */
+  const trunk=document.createElement("div");
+  trunk.className="layer";
+  trunk.style.animationDelay=delay+"s";
+  trunk.innerHTML=`<span style="font-size:24px;">丨丨</span>`;
+  tree.appendChild(trunk);
+
+  /* 祝福 */
+  setTimeout(()=>{
+    wishDiv.textContent = `🎁 Merry Christmas, ${name}! 🎁`;
+    wishDiv.style.opacity = 1;
+    wishDiv.style.animation="fadeIn 1s forwards";
+  }, delay*1000 + 500);
+}
+</script>
+
+</body>
+</html>

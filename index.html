@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 圣诞快乐 🎄</title>
+
+  <style>
+    /* ===== 全局样式 ===== */
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", sans-serif;
+      color: #fff;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    /* ===== 背景层 ===== */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(10,10,25,0.85) 0%, rgba(10,10,25,0.6) 50%, rgba(10,10,25,0.85) 100%),
+        url("4.png") center center / cover no-repeat;
+      z-index: -1;
+    }
+
+    body {
+      background-attachment: fixed;
+    }
+
+    /* ===== 中间卡片 ===== */
+    .center-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    .card {
+      width: 900px;
+      max-width: 96vw;
+      background: url("4.png") center center / cover no-repeat;
+      border-radius: 18px;
+      padding: 40px 30px 50px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 40px;
+      backdrop-filter: blur(6px);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.2);
+      z-index: 0;
+    }
+
+    .card * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== 内容 ===== */
+    .tree {
+      font-size: 6rem;
+      margin-bottom: 20px;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #fff; }
+      to { text-shadow: 0 0 35px gold; }
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+
+    .blessing {
+      font-size: 1.15rem;
+      line-height: 1.9;
+      min-height: 200px;
+      white-space: nowrap;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.2em;
+      background: rgba(255,255,255,0.8);
+      margin-left: 4px;
+      animation: blink 1s infinite;
+      vertical-align: bottom;
+    }
+
+    @keyframes blink {
+      0%, 50%, 100% { opacity: 0; }
+      25%, 75% { opacity: 1; }
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 14px 34px;
+      border: none;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffd700, #ffb700);
+      color: #660000;
+      transition: all 0.25s ease;
+    }
+
+    button:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    footer {
+      padding: 40px 10px;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    /* ===== 雪花 ===== */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: white;
+      font-size: 1em;
+      pointer-events: none;
+      animation: fall linear infinite;
+      z-index: 999;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 🎵 背景音乐（不显示，不干扰） -->
+  <audio id="bgm" src="1.mp3" loop></audio>
+
+  <div class="center-wrap">
+    <header>
+      <h1>❄️ 圣诞快乐 ❄️</h1>
+    </header>
+
+    <div class="card">
+      <div class="tree">🎄</div>
+      <h2>来自冬夜的祝福</h2>
+      <p class="blessing" id="blessingText"></p>
+      <button onclick="window.location.href='2.html'">打开圣诞惊喜 🎁</button>
+    </div>
+
+    <footer>
+      愿这个冬天，所有温柔都向你奔赴
+    </footer>
+  </div>
+
+  <script>
+    /* ===== 打字机 ===== */
+    const text = `当钟声敲响，雪花飘落，
+这一刻，世界变得温柔。
+
+愿你在这个圣诞节，
+被爱包围，被快乐照亮，
+所想皆如愿，所行皆坦途。`;
+
+    const el = document.getElementById("blessingText");
+    let index = 0;
+
+    function typeText() {
+      if (index < text.length) {
+        el.innerHTML += text[index] === "\n" ? "<br>" : text[index];
+        index++;
+        setTimeout(typeText, 90);
+      } else {
+        el.innerHTML += '<span class="cursor"></span>';
+      }
+    }
+    typeText();
+
+    /* ===== 雪花 ===== */
+    function createSnowflake() {
+      const snowflake = document.createElement("div");
+      snowflake.className = "snowflake";
+      snowflake.textContent = "❄";
+      snowflake.style.left = Math.random() * 100 + "vw";
+      snowflake.style.fontSize = Math.random() * 10 + 10 + "px";
+      snowflake.style.animationDuration = Math.random() * 3 + 3 + "s";
+      document.body.appendChild(snowflake);
+      setTimeout(() => snowflake.remove(), 6000);
+    }
+    setInterval(createSnowflake, 200);
+
+    /* ===== 音乐解锁（关键：不影响任何画面） ===== */
+    const bgm = document.getElementById("bgm");
+
+    function unlockMusic() {
+      bgm.play().catch(() => {});
+      document.removeEventListener("click", unlockMusic);
+      document.removeEventListener("touchstart", unlockMusic);
+    }
+
+    document.addEventListener("click", unlockMusic, { once: true });
+    document.addEventListener("touchstart", unlockMusic, { once: true });
+  </script>
+
+</body>
+</html>
